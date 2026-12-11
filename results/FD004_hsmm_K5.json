@@ -1,0 +1,18 @@
+{
+  "subset": "FD004",
+  "model": "hsmm",
+  "stages": 5,
+  "rul_cap_on_predictions": 125,
+  "train_log_likelihood": -764093.9363385773,
+  "iterations": 4,
+  "rmse": 37.48034985850757,
+  "rmse_naive_mean": 54.52379321364928,
+  "phm_score": 18493.88943888876,
+  "interval_coverage_90": 0.6612903225806451,
+  "objective_history": [
+    -764149.5854272647,
+    -764093.9559958132,
+    -764093.9423866251,
+    -764093.9363385773
+  ]
+}

@@ -26,6 +26,8 @@ def add_train_rul(train):
 def normalize(train, test, sensors=SENSORS_14, by_condition=False, n_conditions=6, seed=0):
     train = train.copy()
     test = test.copy()
+    train[sensors] = train[sensors].astype(float)
+    test[sensors] = test[sensors].astype(float)
     if not by_condition:
         mean = train[sensors].mean()
         std = train[sensors].std().replace(0, 1)
