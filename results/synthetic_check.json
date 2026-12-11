@@ -1,0 +1,50 @@
+{
+  "hmm": {
+    "log_likelihood_never_decreases": true,
+    "max_emission_mean_error": 0.02466865334502888,
+    "rul_rmse": 26.295572628479672,
+    "interval_coverage_90": 0.8947368421052632,
+    "true_stay": [
+      0.97,
+      0.96,
+      0.95,
+      0.93
+    ],
+    "learned_stay": [
+      0.9709,
+      0.9614,
+      0.9569,
+      0.9269
+    ]
+  },
+  "hsmm": {
+    "log_likelihood_never_decreases": true,
+    "max_emission_mean_error": 0.027659771408419243,
+    "rul_rmse": 4.766356749831749,
+    "interval_coverage_90": 0.9333333333333333,
+    "true_duration_mean": [
+      60.00000000000001,
+      40.00000000000005,
+      30.000000000002153,
+      15.000009133000805
+    ],
+    "learned_duration_mean": [
+      59.39,
+      39.98,
+      30.03,
+      15.37
+    ],
+    "true_duration_std": [
+      5.999999999999962,
+      4.999999999999796,
+      3.999999999992042,
+      2.9999777298739474
+    ],
+    "learned_duration_std": [
+      5.96,
+      4.97,
+      3.86,
+      3.07
+    ]
+  }
+}

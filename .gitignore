@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+data/*
+!data/.gitkeep
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
