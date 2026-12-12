@@ -1,51 +1,72 @@
-# C-MAPSS Health Stages: HMM, HSMM and Branching HMM
+# Learning Engine Health Stages from Sensor Data
 
-Data 275P final project (Fall 2026). Team: Anthony Ko, Ashley Wong, Ethan Wong.
+Data 275P final project, Fall 2026. Team members are Anthony Ko, Ashley Wong and Ethan Wong.
 
-We model each turbofan engine in NASA's C-MAPSS dataset as moving through hidden health stages, learned without labels using our own EM implementation. We use the stages to predict remaining useful life (RUL) with uncertainty.
+## What this project does
 
-## Models (all in `src/`)
+We use NASA's C-MAPSS dataset of simulated jet engines that run until they fail. Each engine is recorded every flight cycle with 21 sensors and 3 operating settings. We treat each engine as moving through five hidden health stages, and we learn those stages from the sensor readings alone, with no labels.
 
-1. `baseline.py`: Gaussian mixture model that ignores time order (comparison baseline).
-2. `hmm.py`: left-to-right HMM, diagonal Gaussian emissions over 14 sensors, EM with log-space forward-backward. Every training engine starts in stage 1 and ends in the last stage, and the last stage has an exit probability so it has a finite length.
-3. `hsmm.py`: left-to-right hidden semi-Markov model. Stage durations are learned by an exact M-step (a truncated Gaussian-shaped duration table fit by Newton's method). It is warm-started from the fitted HMM, so its training likelihood is never worse than the HMM's.
-4. `branching.py`: mixture of two left-to-right HMMs, one per fault path. Each engine is softly assigned to a branch by EM. This is a simplification of a true branching model, since the branch is chosen at the start rather than splitting after a shared healthy stage.
+We wrote our own EM code for three models.
 
-RUL prediction (`predict.py`): the model estimates the current stage (and for the HSMM, the time already spent in it) from the data seen so far, then samples the remaining stage durations to get a distribution over RUL. We report the sample mean as the point prediction and the 5th to 95th percentile as a 90 percent interval. Predictions are clipped at 125 cycles by default (`--cap`), the usual convention for C-MAPSS, because sensors barely move early in life.
+- A left-to-right hidden Markov model (HMM)
+- A hidden semi-Markov model (HSMM) that learns how long each stage lasts
+- A branching HMM that mixes two degradation paths
+
+For each test engine the code estimates the current stage, then simulates the rest of the engine's life to predict its remaining useful life (RUL) with a 90 percent interval. It reports RMSE, the PHM08 score and interval coverage, and saves plots.
 
 ## Setup
 
+You need Python 3. From the project folder, run the following.
+
 ```
-python -m venv .venv
-source .venv/bin/activate
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Download the C-MAPSS files (train_FD00X.txt, test_FD00X.txt, RUL_FD00X.txt) from the NASA Prognostics Data Repository and put them in `data/`. The data folder is git-ignored.
+On Windows, use `venv\Scripts\activate` instead of the second line.
 
-## Running
+## Get the data
+
+The data is not included in this repository. Download the C-MAPSS turbofan engine degradation dataset from NASA's Prognostics Center of Excellence data repository. Put these files in a folder called `data` in the project root, for all four subsets FD001 to FD004.
 
 ```
-python scripts/synthetic_check.py
+data/train_FD001.txt
+data/test_FD001.txt
+data/RUL_FD001.txt
+```
+
+and the same three files for FD002, FD003 and FD004.
+
+## Run the code
+
+Fit one model on one subset. The model can be hmm, hsmm or branching, and the subset can be FD001, FD002, FD003 or FD004.
+
+```
 python scripts/run_model.py --subset FD001 --model hmm
-python scripts/run_model.py --subset FD001 --model hsmm
-python scripts/run_model.py --subset FD001 --model branching
+```
+
+This prints the results and saves a JSON file and plots in the `results` folder.
+
+Other scripts.
+
+```
 python scripts/compare_models.py --subset FD001 --stages 3 4 5 6 7
-bash scripts/run_all.sh
+python scripts/synthetic_check.py
+python scripts/make_report_figures.py
 ```
 
-Each run writes a JSON file and figures to `results/`: the EM objective curve, stage posteriors for one engine, and predicted against true RUL with intervals. `compare_models.py` reports held-out validation log-likelihood per cycle for the GMM, HMM, HSMM and branching HMM across numbers of stages.
+The first compares held-out log-likelihood for different numbers of stages. The second tests the EM code on synthetic data with known settings. The third makes the stage duration and branch plots used in the report.
 
-`synthetic_check.py` samples engines from an HMM and an HSMM with known parameters, refits them, checks that the log-likelihood never decreases, and compares learned parameters, RUL error and interval coverage against the truth.
-
-## Saving your work to GitHub
+## Folder layout
 
 ```
-bash scripts/sync.sh "short message about what changed"
+src/        the models (HMM, HSMM, branching HMM), data loading, metrics and plots
+scripts/    scripts that run the experiments and make figures
+results/    saved results and plots from our runs
+data/       the C-MAPSS files, which you add yourself
 ```
 
-This commits everything, shows the commits that would be sent, and asks before uploading. The first run also sets up the repo and asks for the GitHub URL.
+## Reference
 
-## Code credits
-
-All EM, forward-backward and HSMM code in `src/` is written by the team. Libraries used: NumPy, SciPy, pandas, scikit-learn (GMM baseline and k-means initialization), matplotlib.
+A. Saxena, K. Goebel, D. Simon and N. Eklund. Damage propagation modeling for aircraft engine run-to-failure simulation. PHM08, 2008.
